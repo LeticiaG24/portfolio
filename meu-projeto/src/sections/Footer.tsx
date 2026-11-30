@@ -25,7 +25,7 @@ const QUICK_LINKS = [
   Quanto de rolagem o footer "consome" enquanto fica fixo na tela.
   Aumente para a animação ficar mais lenta, diminua para ficar mais rápida.
 */
-const SCROLL_LENGTH = "320svh";
+const SCROLL_LENGTH = "150svh";
 
 /* Suavidade do acompanhamento da rolagem (0.05 = bem suave, 1 = seco) */
 const SMOOTHING = 0.12;

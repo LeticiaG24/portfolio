@@ -15,57 +15,13 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { projectPath, projects } from "../data/projects";
+import type { Project, ProjectType } from "../data/projects";
 
-/* ---------- Tipos e dados ---------- */
+/* ---------- Tipos e dados ----------
+   Os projetos vêm de src/data/projects.ts (fonte única). */
 
-type ProjectType = "web" | "desktop" | "mobile" | "ia";
 type Filter = "all" | ProjectType;
-
-interface Project {
-  id: string; // usado na rota /projetos/:id
-  name: string;
-  description: string;
-  image?: string; // se vazio, mostra um gradiente
-  tags: string[];
-  types: ProjectType[]; // um projeto pode ter mais de um tipo
-}
-
-// Troque pelos seus projetos reais
-const PROJECTS: Project[] = [
-  {
-    id: "projeto-1",
-    name: "DM Insight",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed placerat, ex mattis sollicitudin fermentum.",
-    image: "",
-    tags: ["Python", "React"],
-    types: ["web"],
-  },
-  {
-    id: "projeto-2",
-    name: "Sphera",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed placerat, ex mattis sollicitudin fermentum.",
-    tags: ["Python"],
-    types: ["desktop"],
-  },
-  {
-    id: "projeto-3",
-    name: "PRO4TECH API",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed placerat, ex mattis sollicitudin fermentum.",
-    tags: ["TypeScript", "React Native"],
-    types: ["web", "ia"],
-  },
-  {
-    id: "projeto-4",
-    name: "Mothers3",
-    description:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed placerat, ex mattis sollicitudin fermentum.",
-    tags: ["Python", "Flutter"],
-    types: ["desktop"],
-  },
-];
 
 const CONTACTS = {
   email: "seu@email.com",
@@ -90,13 +46,13 @@ export default function ProjectsPage() {
   const connectBtnRef = useRef<HTMLButtonElement>(null);
 
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = { all: PROJECTS.length, web: 0, desktop: 0, mobile: 0, ia: 0 };
-    PROJECTS.forEach((p) => p.types.forEach((t) => c[t]++));
+    const c: Record<Filter, number> = { all: projects.length, web: 0, desktop: 0, mobile: 0, ia: 0 };
+    projects.forEach((p) => p.types.forEach((t) => c[t]++));
     return c;
   }, []);
 
   const visible = useMemo(
-    () => (filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.types.includes(filter))),
+    () => (filter === "all" ? projects : projects.filter((p) => p.types.includes(filter))),
     [filter]
   );
 
@@ -166,7 +122,7 @@ export default function ProjectsPage() {
         ) : (
           <ul className="grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((project) => (
-              <li key={project.id}>
+              <li key={project.slug}>
                 <ProjectCard project={project} />
               </li>
             ))}
@@ -184,13 +140,13 @@ export default function ProjectsPage() {
 function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
-      to={`/projetos/${project.id}`}
+      to={projectPath(project.slug)}
       className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[#262626] outline-none transition duration-300 ease-out hover:-translate-y-1 hover:bg-[#2e2e2e] hover:shadow-xl hover:shadow-black/50 focus-visible:ring-2 focus-visible:ring-white/70 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative h-36 overflow-hidden bg-gradient-to-b from-neutral-200 to-neutral-600">
-        {project.image && (
+        {project.thumbnail && (
           <img
-            src={project.image}
+            src={project.thumbnail}
             alt={`Imagem do projeto ${project.name}`}
             loading="lazy"
             className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -202,14 +158,14 @@ function ProjectCard({ project }: { project: Project }) {
       <div className="flex flex-1 flex-col gap-2 p-4 pt-1">
         <h3 className="text-base font-medium">{project.name}</h3>
         <ul className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <li key={tag} className="flex items-center gap-1.5 rounded bg-black/40 px-2 py-0.5 text-[11px] text-neutral-300">
+          {project.technologies.map(({ name }) => (
+            <li key={name} className="flex items-center gap-1.5 rounded bg-black/40 px-2 py-0.5 text-[11px] text-neutral-300">
               <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden />
-              {tag}
+              {name}
             </li>
           ))}
         </ul>
-        <p className="text-sm leading-snug text-neutral-300">{project.description}</p>
+        <p className="text-sm leading-snug text-neutral-300">{project.summary}</p>
       </div>
     </Link>
   );

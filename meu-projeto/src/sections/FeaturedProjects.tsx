@@ -1,120 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-
-/* -------------------------------------------------------------------------- */
-/*  Tecnologias (logos via Devicon)                                           */
-/*  Para adicionar uma nova: inclua a chave em TechKey e uma entrada em TECH. */
-/*  `invert: true` é para logos pretas, que somem no fundo escuro.            */
-/* -------------------------------------------------------------------------- */
-
-type TechKey =
-  | "python"
-  | "typescript"
-  | "javascript"
-  | "react"
-  | "tailwind"
-  | "node"
-  | "postgres"
-  | "mysql"
-  | "docker"
-  | "java"
-  | "spring"
-  | "fastapi"
-  | "flask"
-  | "nextjs"
-  | "tensorflow";
-
-interface TechInfo {
-  label: string;
-  icon: string;
-  invert?: boolean;
-}
-
-const devicon = (folder: string, file = `${folder}-original`) =>
-  `https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${folder}/${file}.svg`;
-
-const TECH: Record<TechKey, TechInfo> = {
-  python: { label: "Python", icon: devicon("python") },
-  typescript: { label: "TypeScript", icon: devicon("typescript") },
-  javascript: { label: "JavaScript", icon: devicon("javascript") },
-  react: { label: "React", icon: devicon("react") },
-  tailwind: { label: "Tailwind CSS", icon: devicon("tailwindcss") },
-  node: { label: "Node.js", icon: devicon("nodejs") },
-  postgres: { label: "PostgreSQL", icon: devicon("postgresql") },
-  mysql: { label: "MySQL", icon: devicon("mysql") },
-  docker: { label: "Docker", icon: devicon("docker") },
-  java: { label: "Java", icon: devicon("java") },
-  spring: { label: "Spring", icon: devicon("spring") },
-  fastapi: { label: "FastAPI", icon: devicon("fastapi") },
-  flask: { label: "Flask", icon: devicon("flask"), invert: true },
-  nextjs: { label: "Next.js", icon: devicon("nextjs"), invert: true },
-  tensorflow: { label: "TensorFlow", icon: devicon("tensorflow") },
-};
-
-/* -------------------------------------------------------------------------- */
-/*  Dados dos projetos — troque pelos seus                                    */
-/* -------------------------------------------------------------------------- */
-
-export interface Project {
-  id: string;
-  name: string;
-  description: string;
-  techs: TechKey[];
-  /** URL da imagem. Se ficar vazio, aparece o placeholder cinza. */
-  image?: string;
-  /** Rota da tela de detalhes do projeto. */
-  href: string;
-}
-
-const LOREM =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.";
-
-const PROJECTS: Project[] = [
-  {
-    id: "projeto-1",
-    name: "Nome do Projeto",
-    description: LOREM,
-    techs: ["python"],
-    href: "/projetos/projeto-1",
-  },
-  {
-    id: "projeto-2",
-    name: "Segundo Projeto",
-    description: LOREM,
-    techs: ["react", "typescript", "tailwind"],
-    href: "/projetos/projeto-2",
-  },
-  {
-    id: "projeto-3",
-    name: "Terceiro Projeto",
-    description: LOREM,
-    techs: ["java", "spring", "postgres"],
-    href: "/projetos/projeto-3",
-  },
-  {
-    id: "projeto-4",
-    name: "Quarto Projeto",
-    description: LOREM,
-    techs: ["python", "fastapi", "docker"],
-    href: "/projetos/projeto-4",
-  },
-];
+import { featuredProjects, projectPath } from "../data/projects";
+import type { Project } from "../data/projects";
 
 /* -------------------------------------------------------------------------- */
 /*  Componente                                                                */
 /* -------------------------------------------------------------------------- */
 
+/** Os dados vêm de src/data/projects.ts (projetos com `featured: true`). */
 interface FeaturedProjectsProps {
   projects?: Project[];
-  /** Rota da página com todos os projetos (Explore). */
-  allProjectsHref?: string;
 }
 
 const EXIT_MS = 280;
 
 export default function FeaturedProjects({
-  projects = PROJECTS
+  projects = featuredProjects
 }: FeaturedProjectsProps) {
   const [active, setActive] = useState(0); // projeto selecionado (controla os traços)
   const [shown, setShown] = useState(0); // projeto renderizado (muda após a saída)
@@ -234,7 +136,7 @@ export default function FeaturedProjects({
           const isActive = i === active;
           return (
             <button
-              key={p.id}
+              key={p.slug}
               ref={(el) => {
                 dashRefs.current[i] = el;
               }}
@@ -284,11 +186,10 @@ export default function FeaturedProjects({
               </h2>
 
               <ul className="mt-5 flex flex-wrap gap-2">
-                {project.techs.map((key) => {
-                  const tech = TECH[key];
+                {project.technologies.map((tech) => {
                   return (
                     <li
-                      key={key}
+                      key={tech.name}
                       className="inline-flex items-center gap-2 rounded-lg border border-white/80 px-3 py-1 text-sm"
                     >
                       <img
@@ -299,18 +200,18 @@ export default function FeaturedProjects({
                         loading="lazy"
                         className={`h-4 w-4 ${tech.invert ? "invert" : ""}`}
                       />
-                      {tech.label}
+                      {tech.name}
                     </li>
                   );
                 })}
               </ul>
 
               <p className="mt-5 line-clamp-5 text-lg leading-relaxed text-white/90 lg:line-clamp-none">
-                {project.description}
+                {project.summary}
               </p>
 
               <a
-                href={project.href}
+                href={projectPath(project.slug)}
                 className="mt-8 block bg-[#b0b0b0] py-4 text-center text-2xl text-[#111111] transition-colors duration-300 ease-out hover:bg-indigo-200 focus-visible:bg-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:ring-offset-4 focus-visible:ring-offset-[#111111]"
               >
                 Ver detalhes
@@ -323,9 +224,9 @@ export default function FeaturedProjects({
               className="project-motion aspect-[16/10] w-full overflow-hidden bg-slate-300"
               style={enter(90)}
             >
-              {project.image ? (
+              {project.thumbnail ? (
                 <img
-                  src={project.image}
+                  src={project.thumbnail}
                   alt={`Imagem do projeto ${project.name}`}
                   className="h-full w-full object-cover"
                 />

@@ -175,10 +175,7 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-md font-['Outfit',sans-serif] text-sm font-light leading-relaxed text-white/90 sm:text-base">
-            Estudante de Análise e Desenvolvimento de Sistemas na Fatec e
-            escolhi a área de tecnologia pelo meu interesse em resolver
-            problemas de lógica e transformar ideias em soluções por meio da
-            programação.
+            Estudante de Análise e Desenvolvimento de Sistemas na Fatec. Mais do que desenvolver funcionalidades, busco entender problemas e construir soluções que façam sentido.
           </p>
         </div>
       </div>

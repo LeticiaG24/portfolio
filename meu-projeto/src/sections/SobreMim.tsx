@@ -47,16 +47,6 @@ const ABAS: Aba[] = [
     ],
   },
   {
-    id: "experiencia",
-    rotulo: "Experiência",
-    itens: [
-      {
-        titulo: "DM Insight",
-        texto: "",
-      },
-    ]
-  },
-  {
     id: "formacao",
     rotulo: "Formação acadêmica",
     itens: [
@@ -129,7 +119,7 @@ export default function SobreMim() {
       id="sobre-mim"
       aria-label="Sobre mim"
       // 100vh por aba: é isso que cria o "tempo de scroll" de cada conteúdo
-      style={{ height: `${TOTAL * 100}vh` }}
+      style={{ height: `${TOTAL * 120}vh` }}
       className="relative bg-[#111] text-white"
     >
       {/* Palco fixo: nada aqui se move com o scroll da página */}

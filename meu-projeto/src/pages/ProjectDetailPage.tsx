@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { PROJECT_SECTIONS, getProjectBySlug, projects } from '../data/projects';
 import type { AccordionItem, MediaItem, Project } from '../data/projects';
 import { cx, styles as s } from '../styles/projectPage.styles';
-import Footer from '../sections/Footer';
+import NavigationMenu from '../sections/NavigationMenu';
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
@@ -444,6 +444,7 @@ function ProjectView({ project }: { project: Project }) {
 
   return (
     <main className={s.page}>
+      <NavigationMenu />
       {/* Banner */}
       <div className={s.banner}>
         {project.banner ? (
@@ -530,7 +531,6 @@ function ProjectView({ project }: { project: Project }) {
           <SideIndex activeId={activeId} onSelect={select} />
         </div>
       </div>
-      <Footer />
     </main>
   );
 }

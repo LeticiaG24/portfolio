@@ -29,13 +29,14 @@ const certificados: Certificado[] = [
   },
   {
     id: 2,
-    nome: "Intro to SQL",
+    curso: "Intro to SQL",
     instituicao: "Kaggle",
     descricao: "Fundamentos de SQL para consulta e análise de dados, abordando filtros, agrupamentos, ordenação, subconsultas e junções entre tabelas utilizando Google BigQuery.",
     imagem: "/certificados/intro-to-sql.png"
   },
   {
     id: 3,
+    curso: "Imersão Dev Agentes de IA Google",
     instituicao: "Alura",
     descricao: "Desenvolvimento prático de agentes de inteligência artificial, explorando Google Gemini, engenharia de prompts, RAG e LangGraph.",
     imagem: "/certificados/alura-ia.png"

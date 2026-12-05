@@ -5,6 +5,7 @@ import type { AccordionItem, MediaItem, Project } from '../data/projects';
 import { cx, styles as s } from '../styles/projectPage.styles';
 import NavigationMenu from '../sections/NavigationMenu';
 
+
 /* -------------------------------------------------------------------------- */
 /*  Helpers                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -543,8 +544,11 @@ function ProjectView({ project }: { project: Project }) {
  *   return <ProjectPage slug={slug} />;
  * Sem `slug`, mostra o primeiro projeto de data/projects.ts.
  */
-export default function ProjectPage({ slug }: { slug?: string }) {
-  const project = slug ? getProjectBySlug(slug) : projects[0];
+import { useParams } from 'react-router-dom';
+
+export default function ProjectPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const project = getProjectBySlug(slug);
 
   if (!project) {
     return (
@@ -555,6 +559,5 @@ export default function ProjectPage({ slug }: { slug?: string }) {
     );
   }
 
-  // `key` reinicia o estado (galeria, accordion, scroll) ao trocar de projeto.
   return <ProjectView key={project.slug} project={project} />;
 }

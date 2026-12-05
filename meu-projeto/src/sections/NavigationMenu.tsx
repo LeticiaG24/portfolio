@@ -63,10 +63,10 @@ const DocIcon = () => (
 export default function NavigationMenu({
   name = "Letícia Furtado",
   tagline = "Unindo criatividade, lógica e tecnologia para resolver problemas.",
-  email = "myemail@email.com",
-  linkedinUrl = "#",
-  githubUrl = "#",
-  resumeUrl = "#",
+  email = "leticia24062006@gmail.com",
+  linkedinUrl = "https://www.linkedin.com/in/let%C3%ADcia-furtado-053b6033a/",
+  githubUrl = "https://github.com/LeticiaG24",
+  resumeUrl = "/curriculo-leticia-furtado.pdf",
   sections = DEFAULT_SECTIONS,
   homePath = "/",
 }: NavigationMenuProps) {

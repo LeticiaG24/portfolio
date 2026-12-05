@@ -24,10 +24,10 @@ import type { Project, ProjectType } from "../data/projects";
 type Filter = "all" | ProjectType;
 
 const CONTACTS = {
-  email: "seu@email.com",
-  github: "https://github.com/seu-usuario",
-  linkedin: "https://www.linkedin.com/in/seu-usuario",
-  resume: "/curriculo-leticia-furtado.pdf", // coloque o PDF na pasta public/
+  email: "leticia24062006@gmail.com",
+  github: "https://github.com/LeticiaG24",
+  linkedin: "https://www.linkedin.com/in/let%C3%ADcia-furtado-053b6033a/",
+  resume: "/curriculo-leticia-furtado.pdf",
 };
 
 const FILTERS: { key: Filter; label: string; icon: LucideIcon }[] = [

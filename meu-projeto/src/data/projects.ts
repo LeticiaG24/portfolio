@@ -156,8 +156,10 @@ export const projects: Project[] = [
     description:
       'Desenvolvido em parceria com a PRO4TECH, consultoria de transformação digital e Inteligência Artificial, o projeto busca reduzir a dispersão do conhecimento gerado em projetos de software e permitir seu reaproveitamento no planejamento de novos produtos. A aplicação oferece recursos de análise de projetos, chats com IA, sugestão de desenvolvedores para PBIs e exportação de backlogs para o Azure DevOps. Atuei como Product Owner e desenvolvedora: organizei requisitos e backlog, mantive o alinhamento com o cliente, implementei rotas de cadastro e consulta com Node.js e Express e integrei componentes React/TypeScript aos serviços de IA disponibilizados pelo backend Python/FastAPI.',
     types: ['web', 'ia'],
+    thumbnail: '/projetos/pro4tech/banner.png',
+    banner: '/projetos/pro4tech/banner.png',
     featured: true,
-    github: 'https://github.com/seu-usuario/pro4tech-api',
+    github: 'https://github.com/TeamMinerva/PRO4TECH-API',
     technologies: [
       tech('react'),
       tech('typescript'),
@@ -171,7 +173,13 @@ export const projects: Project[] = [
       tech('ollama'),
       tech('docker'),
     ],
-    media: [],
+    media: [
+      {
+      type: 'video',
+      src: '/pro4tech/video.mp4',
+      alt: 'Vídeo demonstração',
+      },
+    ],
     overview: {
       text:
         'A plataforma foi concebida para apoiar Product Owners na análise e elaboração de projetos e backlogs, aproveitando informações de projetos anteriores por meio de uma base de conhecimento e de recursos de Inteligência Artificial. O usuário pode consultar um projeto específico em um chat contextualizado, solicitar sugestões de desenvolvedores diretamente a partir de um PBI e exportar o backlog para o Azure DevOps. Minha atuação combinou Product Ownership e desenvolvimento: organizei épicos, histórias de usuário e tarefas, conduzi o alinhamento com o cliente, desenvolvi rotas de cadastro e consulta com Express e conectei a interface React/TypeScript aos serviços de IA expostos pelo backend Python/FastAPI.',
@@ -271,6 +279,9 @@ export const projects: Project[] = [
       'Desenvolvido em parceria com a DM Card, empresa do setor financeiro que atua com crédito e meios de pagamento, o DM Insight é uma plataforma de análise de dados do mercado de crédito. A solução organiza indicadores do Sistema Financeiro Nacional para ajudar a identificar regiões com menor risco de inadimplência e potencial de expansão de crédito. Atuei como Product Owner, conduzindo o alinhamento com o cliente, a documentação e a organização do backlog, e também contribuí tecnicamente no backend, desenvolvendo rotas em Node.js e Express para consultar dados armazenados no PostgreSQL e disponibilizá-los ao frontend.',
     types: ['web'],
     featured: true,
+    thumbnail: '/projetos/dm/header.jpeg',
+    banner: '/projetos/dm/header.jpeg',
+    github: 'https://github.com/TeamMinerva/DM-API',
     technologies: [
       tech('react'),
       tech('tailwind'),
@@ -281,7 +292,13 @@ export const projects: Project[] = [
       tech('python'),
       tech('docker'),
     ],
-    media: [],
+    media: [
+      {
+      type: 'embed',
+      src: 'https://www.youtube.com/embed/8kruHTAhN28?si=U9aBvFbRu_b7lF_T',
+      alt: 'Vídeo demonstração',
+      },
+    ],
     overview: {
       text:
         'O DM Insight transforma dados de crédito em visualizações que facilitam a análise geográfica e temporal da carteira ativa, da inadimplência e de indicadores relacionados ao crédito sustentável. A plataforma reúne mapas de calor, gráficos comparativos e rankings por estado e macrorregião, permitindo explorar diferenças regionais e comparar indicadores. Minha contribuição técnica foi concentrada no backend: desenvolvi rotas com Node.js e Express para consultar os dados já armazenados no PostgreSQL e disponibilizá-los às visualizações do frontend. Como Product Owner, também fui responsável pela comunicação com o cliente, elaboração da documentação e organização do backlog e das tarefas.',
@@ -370,8 +387,9 @@ export const projects: Project[] = [
       'Desenvolvido em um projeto acadêmico com a Fatec São José dos Campos, o SIRAAS (Sistema de Registro de Atestados e Avaliação Scrum) foi criado para agilizar o registro e a consulta de atestados médicos de alunos, reduzir a perda de informações e apoiar a avaliação de equipes ágeis. A aplicação reúne funcionalidades de cadastro e gerenciamento de atestados, páginas para docentes, estatísticas de afastamento e cadastro de integrantes Scrum, considerando os papéis de Scrum Master, Product Owner e Time de Desenvolvimento.',
     types: ['web'],
     featured: false,
-    thumbnail: '',
-    github: 'https://github.com/seu-usuario/dm-insight',
+    thumbnail: '/projetos/siraas/logo.jpg',
+    banner: '/projetos/siraas/logo.jpg',
+    github: 'https://github.com/Gabrielle0905/SIRAAS',
     technologies: [
       tech('html'),
       tech('css'),
@@ -460,8 +478,10 @@ export const projects: Project[] = [
       'Desenvolvido em parceria acadêmica com a Youtan, o Sphera é uma aplicação desktop voltada à gestão de Planos de Desenvolvimento Individual (PDIs). A solução permite registrar e acompanhar metas de desenvolvimento profissional, oferecendo informações para gestores e equipes de RH acompanharem responsáveis, departamentos, descrições, prazos e status dos planos. Minha participação técnica envolveu a integração da tabela de metas do JavaFX com o MySQL e a geração de relatórios em PDF com iText.',
     types: ['desktop'],
     featured: true,
-    github: 'https://github.com/seu-usuario/sphera',
+    github: 'https://github.com/Minerva2025/Minerva',
     technologies: [tech('java'), tech('javafx'), tech('mysql'), tech('itext')],
+    thumbnail: '/projetos/sphera/sphera.png',
+    banner: '/projetos/sphera/sphera.png',
     media: [],
     overview: {
       text:
@@ -533,7 +553,9 @@ export const projects: Project[] = [
       'O Mothers3 é um sistema desenvolvido para facilitar a organização, o registro e o acompanhamento das atividades do movimento Mães que Oram pelos Filhos. Com uma interface simples e intuitiva, a aplicação permite cadastrar encontros, participantes, intenções de oração e grupos locais, apoiando a gestão das informações e a continuidade das atividades pastorais. Fui responsável por todo o desenvolvimento do backend, desde a configuração inicial do projeto Maven e a modelagem do banco de dados MySQL até a implementação das regras de negócio, operações de cadastro e edição, integração com as tabelas JavaFX e geração de relatórios em TXT.',
     types: ['desktop'],
     featured: false,
-    github: 'https://github.com/seu-usuario/mothers3',
+    thumbnail: '/projetos/mothers3/Mothers3.png',
+    banner: '/projetos/mothers3/Mothers3.png',
+    github: 'https://github.com/LeticiaG24/Mothers3',
     technologies: [tech('java'), tech('javafx'), tech('maven'), tech('mysql')],
     media: [],
     overview: {

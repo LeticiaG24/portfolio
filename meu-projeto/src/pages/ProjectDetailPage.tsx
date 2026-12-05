@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { PROJECT_SECTIONS, getProjectBySlug, projects } from '../data/projects';
+import { PROJECT_SECTIONS, getProjectBySlug } from '../data/projects';
 import type { AccordionItem, MediaItem, Project } from '../data/projects';
 import { cx, styles as s } from '../styles/projectPage.styles';
 import NavigationMenu from '../sections/NavigationMenu';

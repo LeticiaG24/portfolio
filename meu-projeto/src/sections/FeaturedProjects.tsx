@@ -210,12 +210,12 @@ export default function FeaturedProjects({
                 {project.summary}
               </p>
 
-              <a
-                href={projectPath(project.slug)}
+              <Link
+                to={projectPath(project.slug)}
                 className="mt-8 block bg-[#b0b0b0] py-4 text-center text-2xl text-[#111111] transition-colors duration-300 ease-out hover:bg-indigo-200 focus-visible:bg-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:ring-offset-4 focus-visible:ring-offset-[#111111]"
               >
                 Ver detalhes
-              </a>
+              </Link>
             </div>
 
             {/* Imagem */}

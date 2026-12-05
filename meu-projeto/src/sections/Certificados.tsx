@@ -1,19 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+} from "framer-motion";
+
+/* ----------------------------- dados ----------------------------- */
 
 type Certificado = {
   id: number;
-  nome: string;
+  curso: string;
   instituicao: string;
   descricao: string;
-  /** Caminho da imagem do certificado, ex.: "/certificados/python.png" (pasta public/) */
-  imagem?: string;
+  imagem: string; // ex.: /certificados/python.png
 };
 
-// Troque pelos seus certificados reais.
 const certificados: Certificado[] = [
   {
     id: 1,
-    nome: "Fundamentos de Segurança Cibernética",
+    curso: "Fundamentos de Segurança Cibernética",
     instituicao: "CISCO",
     descricao: "Introdução aos princípios de segurança da informação, identificação de ameaças, proteção de redes e dispositivos e estratégias para prevenção de ataques.",
     imagem: "/certificados/ciberseguranca-cisco.png"
@@ -27,283 +36,315 @@ const certificados: Certificado[] = [
   },
   {
     id: 3,
-    nome: "Imersão Dev Agentes de IA Google",
     instituicao: "Alura",
     descricao: "Desenvolvimento prático de agentes de inteligência artificial, explorando Google Gemini, engenharia de prompts, RAG e LangGraph.",
     imagem: "/certificados/alura-ia.png"
   },
   {
     id: 4,
-    nome: "Modelagem de Banco de Dados",
+    curso: "Modelagem de Banco de Dados",
     instituicao: "Fundação Bradesco",
     descricao: "Estudo dos fundamentos de bancos de dados relacionais, incluindo modelagem de entidades e relacionamentos e integridade dos dados.",
     imagem: "/certificados/modelagem-bd.png"
   }
 ];
 
-// Largura base do card (w-64 = 16rem) + espaçamento (gap-4 = 1rem), em px.
-const LARGURA_CARD = 276;
-const ESPACO = 16;
+const COLUNAS = 2;
+const BG = "bg-[#111111]";
 
-function Seta({ direcao }: { direcao: "esquerda" | "direita" }) {
+/* ----------------------------- ícones ----------------------------- */
+
+function ShieldCheckIcon({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-8 w-8"
       fill="none"
       stroke="currentColor"
-      strokeWidth={3.5}
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
+      className={className}
       aria-hidden="true"
     >
-      <path d={direcao === "esquerda" ? "M15 4 7 12l8 8" : "m9 4 8 8-8 8"} />
+      <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5 7.5-9.5V6L12 3Z" />
+      <path d="m8.8 12 2.4 2.4 4.2-4.6" />
     </svg>
   );
 }
 
-/** Janela (modal) com o certificado em tamanho grande. */
-function JanelaCertificado({
-  certificado,
-  aoFechar,
-}: {
-  certificado: Certificado;
-  aoFechar: () => void;
-}) {
-  const botaoFecharRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const focoAnterior = document.activeElement as HTMLElement | null;
-    const overflowAnterior = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden"; // trava a rolagem da página
-    botaoFecharRef.current?.focus();
-
-    const aoTeclar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") aoFechar();
-    };
-    window.addEventListener("keydown", aoTeclar);
-
-    return () => {
-      window.removeEventListener("keydown", aoTeclar);
-      document.body.style.overflow = overflowAnterior;
-      focoAnterior?.focus(); // devolve o foco ao card
-    };
-  }, [aoFechar]);
-
+function ArrowCircleIcon({ className = "" }: { className?: string }) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Certificado: ${certificado.nome}`}
-      onClick={aoFechar}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-8"
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-full w-full max-w-5xl flex-col gap-4 border border-white/10 bg-gradient-to-b from-black via-neutral-900 to-neutral-700 p-5 sm:p-6"
-      >
-        <button
-          ref={botaoFecharRef}
-          type="button"
-          onClick={aoFechar}
-          aria-label="Fechar certificado"
-          className="absolute right-3 top-3 rounded p-1 text-white/85 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-7 w-7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={3}
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-
-        <div className="pr-10">
-          <h3 className="text-2xl font-bold leading-tight sm:text-3xl">{certificado.nome}</h3>
-          <p className="text-lg font-light text-white/85">{certificado.instituicao}</p>
-        </div>
-
-        {certificado.imagem ? (
-          <img
-            src={certificado.imagem}
-            alt={`Certificado: ${certificado.nome} — ${certificado.instituicao}`}
-            className="min-h-0 w-full flex-1 bg-black/50 object-contain"
-            style={{ maxHeight: "70vh" }}
-          />
-        ) : (
-          <div className="flex h-72 w-full items-center justify-center bg-black/50 text-white/70">
-            Imagem do certificado
-          </div>
-        )}
-      </div>
-    </div>
+      <circle cx="20" cy="20" r="19" />
+      <path d="M14 26 26 14M16.5 14H26v9.5" />
+    </svg>
   );
 }
 
-export default function Certificados() {
-  const trilhoRef = useRef<HTMLDivElement>(null);
-  const [selecionado, setSelecionado] = useState<Certificado | null>(null);
-  const [podeVoltar, setPodeVoltar] = useState(false);
-  const [podeAvancar, setPodeAvancar] = useState(false);
-  const [paginas, setPaginas] = useState(1);
-  const [paginaAtual, setPaginaAtual] = useState(0);
+/* Cruzinha nas junções da grade */
+function GridCrosshair({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 13 13"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      className={`pointer-events-none absolute z-30 size-3 -translate-x-1/2 -translate-y-1/2 text-neutral-600 ${className}`}
+    >
+      <path d="M6.5 1.5v10M1.5 6.5h10" strokeLinecap="round" />
+    </svg>
+  );
+}
 
-  const fechar = useCallback(() => setSelecionado(null), []);
+/* ----------------------------- card ----------------------------- */
 
-  const atualizar = useCallback(() => {
-    const el = trilhoRef.current;
-    if (!el) return;
+function CertificadoCard({
+  cert,
+  idx,
+  total,
+  reduceMotion,
+  onOpen,
+}: {
+  cert: Certificado;
+  idx: number;
+  total: number;
+  reduceMotion: boolean | null;
+  onOpen: () => void;
+}) {
+  const col = idx % COLUNAS;
+  const row = Math.floor(idx / COLUNAS);
+  const lastRow = Math.floor((total - 1) / COLUNAS);
+  const isLastCol = col === COLUNAS - 1;
+  const isBottomRow = row === lastRow;
+  const isLastItem = idx === total - 1;
 
-    const maximo = el.scrollWidth - el.clientWidth;
-    setPodeVoltar(el.scrollLeft > 4);
-    setPodeAvancar(el.scrollLeft < maximo - 4);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
 
-    const porTela = Math.max(1, Math.floor((el.clientWidth + ESPACO) / (LARGURA_CARD + ESPACO)));
-    const total = Math.max(1, Math.ceil(certificados.length / porTela));
-    setPaginas(total);
-    setPaginaAtual(maximo <= 0 ? 0 : Math.round((el.scrollLeft / maximo) * (total - 1)));
-  }, []);
+  function handleMouseMove({
+    currentTarget,
+    clientX,
+    clientY,
+  }: MouseEvent<HTMLButtonElement>) {
+    const { left, top } = currentTarget.getBoundingClientRect();
+    mouseX.set(clientX - left);
+    mouseY.set(clientY - top);
+  }
+
+  const spotlightCinza = useMotionTemplate`radial-gradient(320px circle at ${mouseX}px ${mouseY}px, rgba(255, 228, 209, 0.08), transparent 80%)`;
+  const spotlightBranco = useMotionTemplate`radial-gradient(260px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.05), transparent 75%)`;
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onOpen}
+      onMouseMove={handleMouseMove}
+      aria-haspopup="dialog"
+      initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        duration: 0.5,
+        delay: reduceMotion ? 0 : 0.05 * idx,
+        ease: [0.21, 0.47, 0.32, 0.98],
+      }}
+      className={`group relative flex min-h-[230px] flex-col justify-between border-t border-neutral-800/90 p-8 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70 sm:p-10 ${
+        !isLastCol ? "md:border-r" : ""
+      }`}
+    >
+      {/* brilho que acompanha o mouse */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <motion.div
+          aria-hidden="true"
+          className="absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: spotlightCinza }}
+        />
+        <motion.div
+          aria-hidden="true"
+          className="absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: spotlightBranco }}
+        />
+      </div>
+
+      {/* cruzes nas junções */}
+      <GridCrosshair className="left-0 top-0" />
+      {isLastCol && (
+        <GridCrosshair className="left-full top-0 hidden md:block" />
+      )}
+      {isBottomRow && (
+        <GridCrosshair
+          className={`left-0 top-full ${isLastItem ? "" : "hidden md:block"}`}
+        />
+      )}
+      {isBottomRow && isLastCol && (
+        <GridCrosshair className="left-full top-full hidden md:block" />
+      )}
+
+      <div className="relative z-10">
+        <div className="flex items-center gap-3">
+          <ShieldCheckIcon className="size-8 shrink-0 text-neutral-200 transition-colors duration-200" />
+          <h3 className="text-xl font-medium tracking-tight text-neutral-100 transition-colors duration-200 group-hover:text-white sm:text-2xl">
+            {cert.curso}
+          </h3>
+        </div>
+        <p className="mt-2 text-lg text-neutral-500 sm:text-xl">
+          {cert.instituicao}
+        </p>
+        <p className="mt-3 text-pretty text-sm leading-relaxed text-neutral-400 transition-colors duration-200 group-hover:text-neutral-300 sm:text-base">
+          {cert.descricao}
+        </p>
+      </div>
+
+      <span className="relative z-10 mt-8 flex items-center justify-end gap-3 text-lg text-neutral-100 sm:text-xl">
+        Ver certificado
+        <ArrowCircleIcon className="size-10 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </span>
+    </motion.button>
+  );
+}
+
+/* ----------------------------- modal ----------------------------- */
+
+function CertificadoModal({
+  certificado,
+  onClose,
+}: {
+  certificado: Certificado;
+  onClose: () => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    atualizar();
-    const el = trilhoRef.current;
-    if (!el) return;
-    const observador = new ResizeObserver(atualizar);
-    observador.observe(el);
-    return () => observador.disconnect();
-  }, [atualizar]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
 
-  const rolar = (sentido: 1 | -1) => {
-    const el = trilhoRef.current;
-    if (!el) return;
-    el.scrollBy({ left: sentido * el.clientWidth * 0.9, behavior: "smooth" });
-  };
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
 
-  const manterVisivel = (e: React.MouseEvent<HTMLElement>) => {
-    const card = e.currentTarget;
-    window.setTimeout(() => {
-      card.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
-      atualizar();
-    }, 520);
-  };
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflowAnterior;
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Certificado: ${certificado.curso}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm md:p-10"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.25, ease: [0.21, 0.47, 0.32, 0.98] }}
+        className="relative flex max-h-full w-full max-w-5xl flex-col gap-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 text-white">
+          <div>
+            <h3 className="text-xl font-medium md:text-2xl">
+              {certificado.curso}
+            </h3>
+            <p className="text-sm text-neutral-400 md:text-base">
+              {certificado.instituicao}
+            </p>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar certificado"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/40 text-white transition-colors hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              className="size-5"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="min-h-0 overflow-auto border border-neutral-800 bg-[#111111]">
+          <img
+            src={certificado.imagem}
+            alt={`Certificado do curso ${certificado.curso}, ${certificado.instituicao}`}
+            className="mx-auto block h-auto max-h-[75vh] w-auto max-w-full object-contain"
+          />
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ----------------------------- seção ----------------------------- */
+
+export default function Certificados() {
+  const [selecionado, setSelecionado] = useState<Certificado | null>(null);
+  const reduceMotion = useReducedMotion();
 
   return (
     <section
       id="certificados"
-      className="bg-[#111] px-6 py-16 font-['Outfit',sans-serif] text-white sm:px-12"
+      aria-labelledby="certificados-titulo"
+      className={`relative w-full overflow-hidden border-y border-neutral-800/90 ${BG} px-4 font-['Outfit'] text-white sm:px-6 lg:px-8`}
     >
-      <h2 className="mb-10 text-5xl font-bold uppercase tracking-tight sm:text-6xl">
-        Certificados
-      </h2>
+      <div className="relative mx-auto max-w-6xl border-x border-neutral-800/90">
+        <GridCrosshair className="left-0 top-0" />
+        <GridCrosshair className="left-full top-0" />
 
-      <div
-        ref={trilhoRef}
-        onScroll={atualizar}
-        className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {certificados.map((c) => (
-          <div
-            key={c.id}
-            role="button"
-            tabIndex={0}
-            aria-haspopup="dialog"
-            aria-label={`Abrir certificado: ${c.nome}`}
-            onClick={() => setSelecionado(c)}
-            onMouseEnter={manterVisivel}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setSelecionado(c);
-              }
-            }}
-            className="group relative flex h-[28rem] w-64 shrink-0 cursor-pointer snap-start flex-col overflow-hidden border border-white/10 bg-gradient-to-b from-black via-neutral-900 to-neutral-600 p-5 outline-none transition-[width] duration-500 ease-out focus-visible:ring-2 focus-visible:ring-white sm:hover:w-[26rem] sm:focus-visible:w-[26rem]"
+        <div className="px-8 pb-12 pt-20 sm:px-10 md:pt-28">
+          <h2
+            id="certificados-titulo"
+            className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl"
           >
-            <h3 className="text-3xl font-bold leading-tight">{c.nome}</h3>
+            Certificados
+          </h2>
+        </div>
 
-            {/* Instituição que aparece logo abaixo do título ao ativar o hover/focus */}
-            <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-out group-hover:my-1 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:my-1 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100">
-              <div className="overflow-hidden">
-                <p className="text-xl font-light text-white/85">{c.instituicao}</p>
-              </div>
-            </div>
-
-            {/* Instituição padrão posicionada embaixo no card quando NÃO está em hover */}
-            <p className="mt-auto text-xl font-light text-white/85 group-hover:hidden group-focus-visible:hidden">
-              {c.instituicao}
-            </p>
-
-            {/* Prévia da imagem e descrição: aparece ao passar o mouse / focar */}
-            <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,margin] duration-500 ease-out group-hover:my-4 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:my-4 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100">
-              <div className="overflow-hidden flex flex-col gap-3">
-                {c.imagem ? (
-                  <img
-                    src={c.imagem}
-                    alt=""
-                    loading="lazy"
-                    className="h-40 w-full bg-black/50 object-contain"
-                  />
-                ) : (
-                  <div className="flex h-40 w-full items-center justify-center bg-black/50 text-sm text-white/70">
-                    Imagem do certificado
-                  </div>
-                )}
-                <p className="mt-auto text-xl font-light leading-snug text-white/85">
-                  {c.descricao}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
+        <div className="grid w-full grid-cols-1 md:grid-cols-2">
+          {certificados.map((cert, idx) => (
+            <CertificadoCard
+              key={cert.id}
+              cert={cert}
+              idx={idx}
+              total={certificados.length}
+              reduceMotion={reduceMotion}
+              onOpen={() => setSelecionado(cert)}
+            />
+          ))}
+        </div>
       </div>
 
-      {/* Navegação: setas somem quando não há mais certificados para aquele lado */}
-      <div className="mt-8 flex items-center justify-center gap-4">
-        <button
-          type="button"
-          onClick={() => rolar(-1)}
-          aria-label="Certificados anteriores"
-          aria-hidden={!podeVoltar}
-          tabIndex={podeVoltar ? 0 : -1}
-          className={`rounded p-1 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-            podeVoltar ? "opacity-100" : "pointer-events-none invisible opacity-0"
-          }`}
-        >
-          <Seta direcao="esquerda" />
-        </button>
-
-        {paginas > 1 && (
-          <div className="flex items-center gap-3" aria-hidden="true">
-            {Array.from({ length: paginas }).map((_, i) => (
-              <span
-                key={i}
-                className={`h-3 w-3 rounded-full transition-opacity ${
-                  i === paginaAtual ? "bg-white" : "bg-white/40"
-                }`}
-              />
-            ))}
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => rolar(1)}
-          aria-label="Próximos certificados"
-          aria-hidden={!podeAvancar}
-          tabIndex={podeAvancar ? 0 : -1}
-          className={`rounded p-1 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-            podeAvancar ? "opacity-100" : "pointer-events-none invisible opacity-0"
-          }`}
-        >
-          <Seta direcao="direita" />
-        </button>
-      </div>
-
-      {selecionado && <JanelaCertificado certificado={selecionado} aoFechar={fechar} />}
+      {selecionado && (
+        <CertificadoModal
+          certificado={selecionado}
+          onClose={() => setSelecionado(null)}
+        />
+      )}
     </section>
   );
 }

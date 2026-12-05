@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export type NavSection = { id: string; label: string };
 
@@ -18,6 +19,8 @@ type NavigationMenuProps = {
   githubUrl?: string;
   resumeUrl?: string;
   sections?: NavSection[];
+  /** Rota da página que contém as seções (home) */
+  homePath?: string;
 };
 
 /* ----------------------------- Ícones ----------------------------- */
@@ -65,7 +68,11 @@ export default function NavigationMenu({
   githubUrl = "#",
   resumeUrl = "#",
   sections = DEFAULT_SECTIONS,
+  homePath = "/",
 }: NavigationMenuProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const pendingScroll = useRef<string | null>(null);
@@ -118,10 +125,40 @@ export default function NavigationMenu({
     pendingScroll.current = null;
   }, [open]);
 
+  /* Chegou na página com #hash (vindo de outra página): rola até a seção.
+     Tenta algumas vezes, pois a página pode demorar um instante para montar. */
+  useEffect(() => {
+    const id = location.hash.replace("#", "");
+    if (!id) return;
+
+    let tries = 0;
+    let raf = 0;
+
+    const tryScroll = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      if (tries++ < 30) raf = requestAnimationFrame(tryScroll);
+    };
+
+    raf = requestAnimationFrame(tryScroll);
+    return () => cancelAnimationFrame(raf);
+  }, [location.pathname, location.hash]);
+
   const goTo = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    pendingScroll.current = id;
-    setOpen(false);
+
+    if (document.getElementById(id)) {
+      // Já está na página das seções: rola depois que o menu fecha
+      pendingScroll.current = id;
+      setOpen(false);
+    } else {
+      // Está em outra página: vai para a home já com o hash
+      setOpen(false);
+      navigate({ pathname: homePath, hash: id });
+    }
   };
 
   /* Entrada escalonada dos conteúdos */
@@ -206,7 +243,7 @@ export default function NavigationMenu({
                 return (
                   <li key={id} className={reveal} style={delay(250 + i * 70)}>
                     <a
-                      href={`#${id}`}
+                      href={`${homePath}#${id}`}
                       onClick={(e) => goTo(e, id)}
                       aria-current={isActive ? "location" : undefined}
                       className="relative block text-5xl font-semibold leading-none transition-opacity hover:opacity-60 md:text-[3.5rem]"
